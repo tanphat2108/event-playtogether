@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tạo bảng biểu tượng</title>
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --panel: #1b1b1b;
+      --text: #f7f7f7;
+      --muted: #b5b5b5;
+      --grid: #2d2d2d;
+      --cell: #303030;
+      --accent: #3da9fc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    .app {
+      width: min(960px, 95vw);
+      background: linear-gradient(180deg, #161616, #0f0f0f);
+      border: 1px solid #222;
+      border-radius: 18px;
+      padding: 20px 24px 28px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+    }
+    .controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    label { color: var(--muted); font-size: 14px; }
+    input[type="number"] {
+      width: 72px;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #333;
+      background: #1f1f1f;
+      color: var(--text);
+    }
+    button {
+      border: none;
+      border-radius: 6px;
+      padding: 9px 14px;
+      background: #262626;
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.12s ease, background 0.2s;
+      border: 1px solid #2f2f2f;
+    }
+    button:hover { background: #2e2e2e; }
+    button:active { transform: translateY(1px); }
+    .primary { background: var(--accent); color: #0a0a0a; border-color: #3da9fc66; }
+    .danger { background: #b73a3a; border-color: #b73a3a99; }
+    h2 {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 8px 0 10px;
+      text-align: center;
+    }
+    .palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+    .icon-btn {
+      min-width: 54px;
+      height: 54px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      padding: 4px;
+      background: #2c2c2c;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+    .icon-btn.selected { box-shadow: 0 0 0 3px #f9f87177; border-color: #f9f871; }
+    .board {
+      background: var(--panel);
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px solid #1f1f1f;
+      display: grid;
+      gap: 8px;
+      justify-content: center;
+    }
+    .cell {
+      width: 72px;
+      height: 72px;
+      background: var(--cell);
+      border: 1px solid #3a3a3a;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.08s ease;
+    }
+    .cell img {
+      width: 62px;
+      height: 62px;
+      object-fit: contain;
+      pointer-events: none;
+    }
+    .cell:hover { background: #3a3a3a; }
+    .cell:active { transform: translateY(1px); }
+    .hint { text-align: center; color: var(--muted); margin-top: 10px; font-size: 13px; }
+    @media (max-width: 640px) {
+      .cell { width: 56px; height: 56px; font-size: 22px; }
+      .icon-btn { min-width: 48px; height: 48px; }
+      .controls { gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="controls">
+      <label for="rows">Hàng:</label>
+      <input id="rows" type="number" min="1" max="12" >
+      <label for="cols">Cột:</label>
+      <input id="cols" type="number" min="1" max="12">
+      <button id="build" class="primary">Tạo bảng</button>
+      <button id="undo">Quay lại</button>
+      <button id="clear" class="danger">Xóa</button>
+    </div>
+
+    <h2>Chọn biểu tượng:</h2>
+    <div id="palette" class="palette"></div>
+
+    <div id="board" class="board"></div>
+    <div class="hint">Chọn biểu tượng rồi bấm ô để đặt. Dùng Quay lại để hoàn tác.</div>
+  </div>
+
+  <script>
+    const icons = [
+      { id: "h1", label: "Hình 1", src: "./hinhanh/hinh1.png" },
+      { id: "h2", label: "Hình 2", src: "./hinhanh/hinh2.png" },
+      { id: "h3", label: "Hình 3", src: "./hinhanh/hinh3.png" },
+      { id: "h4", label: "Hình 4", src: "./hinhanh/hinh4.png" },
+      { id: "h5", label: "Hình 5", src: "./hinhanh/hinh5.png" },
+      { id: "h6", label: "Hình 6", src: "./hinhanh/hinh6.png" },
+      { id: "h7", label: "Hình 7", src: "./hinhanh/hinh7.png" },
+      { id: "h8", label: "Hình 8", src: "./hinhanh/hinh8.png" },
+      { id: "h9", label: "Hình 9", src: "./hinhanh/hinh9.png" }
+    ];
+
+    const paletteEl = document.getElementById("palette");
+    const boardEl = document.getElementById("board");
+    const rowsInput = document.getElementById("rows");
+    const colsInput = document.getElementById("cols");
+    const buildBtn = document.getElementById("build");
+    const clearBtn = document.getElementById("clear");
+    const undoBtn = document.getElementById("undo");
+
+    let selectedIcon = null;
+    const history = [];
+
+    function renderPalette() {
+      paletteEl.innerHTML = "";
+      icons.forEach(icon => {
+        const btn = document.createElement("button");
+        btn.className = "icon-btn";
+        btn.title = icon.label;
+        btn.dataset.id = icon.id;
+        btn.innerHTML = `<img src="${icon.src}" alt="${icon.label}">`;
+        btn.addEventListener("click", () => {
+          selectedIcon = icon;
+          document.querySelectorAll(".icon-btn").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+        });
+        paletteEl.appendChild(btn);
+      });
+    }
+
+    function buildBoard() {
+      const rows = Math.max(1, Math.min(12, Number(rowsInput.value) || 1));
+      const cols = Math.max(1, Math.min(12, Number(colsInput.value) || 1));
+      rowsInput.value = rows;
+      colsInput.value = cols;
+
+      boardEl.innerHTML = "";
+      boardEl.style.gridTemplateColumns = `repeat(${cols}, auto)`;
+      history.length = 0;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          cell.dataset.pos = `${r}-${c}`;
+          cell.addEventListener("click", () => placeIcon(cell));
+          boardEl.appendChild(cell);
+        }
+      }
+    }
+
+    function placeIcon(cell) {
+      if (!selectedIcon) return;
+      const prev = cell.innerHTML;
+      history.push({ cell, prev });
+      cell.innerHTML = `<img src="${selectedIcon.src}" alt="${selectedIcon.label}">`;
+    }
+
+    function undo() {
+      const last = history.pop();
+      if (!last) return;
+      last.cell.innerHTML = last.prev || "";
+    }
+
+    function clearBoard() {
+      boardEl.querySelectorAll(".cell").forEach(cell => (cell.innerHTML = ""));
+      history.length = 0;
+    }
+
+    // init
+    renderPalette();
+    buildBoard();
+
+    buildBtn.addEventListener("click", buildBoard);
+    clearBtn.addEventListener("click", clearBoard);
+    undoBtn.addEventListener("click", undo);
+  </script>
+</body>
+</html>
